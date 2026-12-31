@@ -61,18 +61,52 @@ class LivewireSecurityServiceProvider extends ServiceProvider
             return;
         }
 
-        // Through the kernel when we can, so a later kernel sync keeps them;
-        // the router alone otherwise.
         $kernel = $this->app->bound(HttpKernel::class) ? $this->app->make(HttpKernel::class) : null;
+
+        if ($kernel !== null && method_exists($kernel, 'getMiddlewareGroups') && method_exists($kernel, 'setMiddlewareGroups')) {
+            $all = $kernel->getMiddlewareGroups();
+
+            foreach ($groups as $group) {
+                $all[$group] = self::insertIntoGroup($all[$group] ?? []);
+            }
+
+            $kernel->setMiddlewareGroups($all);
+
+            return;
+        }
 
         foreach ($groups as $group) {
             foreach (self::MIDDLEWARE as $middleware) {
-                if ($kernel !== null && method_exists($kernel, 'appendMiddlewareToGroup') && array_key_exists($group, $kernel->getMiddlewareGroups())) {
-                    $kernel->appendMiddlewareToGroup($group, $middleware);
-                } else {
-                    $router->pushMiddlewareToGroup($group, $middleware);
-                }
+                $router->pushMiddlewareToGroup($group, $middleware);
             }
         }
+    }
+
+    /**
+     * Place our middleware right after StartSession: late enough that the
+     * session (and so a signed-in user's exemption) exists, early enough to
+     * run before CSRF and the app's own web middleware, which would otherwise
+     * reject a probe (419/401) before it could be banned. Without
+     * StartSession in the group, they go first.
+     *
+     * @param  array<int, string>  $group
+     * @return array<int, string>
+     */
+    public static function insertIntoGroup(array $group): array
+    {
+        $ours = array_values(self::MIDDLEWARE);
+        $group = array_values(array_filter($group, fn ($middleware) => ! in_array($middleware, $ours, true)));
+
+        $at = 0;
+
+        foreach ($group as $index => $middleware) {
+            if (is_string($middleware) && is_a($middleware, \Illuminate\Session\Middleware\StartSession::class, true)) {
+                $at = $index + 1;
+            }
+        }
+
+        array_splice($group, $at, 0, $ours);
+
+        return $group;
     }
 }

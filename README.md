@@ -16,7 +16,7 @@ Laravel 11, 12, 13 · PHP 8.2+ · Livewire 3 and 4 · Filament 3, 4, 5.
 composer require make-dev/livewire-security
 ```
 
-That's it: the middleware is appended to the `web` group automatically. To see what it would ban before it bans anything, start in dry-run mode:
+That's it. The middleware goes into the `web` group automatically, right after `StartSession`, so it runs before CSRF and your own web middleware (a probe rejected with a 419 first would never be banned) while signed-in users can still be exempted. To see what it would ban before it bans anything, start in dry-run mode:
 
 ```dotenv
 LIVEWIRE_SECURITY_DRY_RUN=true
@@ -95,7 +95,7 @@ Every ban, and every would-be ban in log mode (once per IP and rule per hour), i
 
 ## Registering the middleware yourself
 
-Set `middleware_groups` to `[]` and add them in this order:
+Set `middleware_groups` to `[]` and add them in this order, ideally right after `StartSession`:
 
 ```php
 ->withMiddleware(function (Middleware $middleware) {
