@@ -1,0 +1,59 @@
+{
+    "name": "make-dev/livewire-security",
+    "description": "Ban the IPs that probe your Livewire app. Hard-bans requests carrying PHP object-injection / RCE gadget-chain payloads, bans clients that trip tamper-only Livewire exceptions (forged checksums, locked-property writes, method and property fuzzing), and enforces those bans on every web route including /livewire/update. Resolves the real client IP behind Vapor, Cloudflare and your own proxies without trusting spoofable X-Forwarded-For. Also refuses to install alongside Livewire releases with known RCEs. Laravel 11, 12, 13 on PHP 8.2+.",
+    "keywords": [
+        "laravel",
+        "laravel-package",
+        "livewire",
+        "security",
+        "waf",
+        "ip-ban",
+        "rce",
+        "object-injection",
+        "filament",
+        "vapor",
+        "cloudflare"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Michael Craig",
+            "email": "m@ke.dev"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "MakeDev\\LivewireSecurity\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MakeDev\\LivewireSecurity\\Tests\\": "tests/"
+        }
+    },
+    "require": {
+        "php": "^8.2",
+        "illuminate/cache": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/console": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/http": "^11.0 || ^12.0 || ^13.0",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0",
+        "livewire/livewire": "^3.6.4 || ^4.4.14"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.0 || ^12.0"
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MakeDev\\LivewireSecurity\\LivewireSecurityServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
