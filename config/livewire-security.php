@@ -33,9 +33,11 @@ return [
     | BlockBannedIps, BanExploitPayloads and BanLivewireTampering are inserted
     | into these groups right after StartSession: the session (and so the
     | signed-in exemption) exists, and they run before CSRF and your own web
-    | middleware, which would otherwise reject a probe before it is banned. Livewire's /livewire/update, upload and
-    | preview routes all run the 'web' group, so the default covers them. Set
-    | to [] to register them yourself, in this order (aliases:
+    | middleware, which would otherwise reject a probe before it is banned.
+    |
+    | Livewire's /livewire/update, upload and preview routes all run the
+    | 'web' group, so the default covers them. Set to [] to register them
+    | yourself, in this order (aliases:
     | livewire-security.block, livewire-security.payloads,
     | livewire-security.tampering).
     |
